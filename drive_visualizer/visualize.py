@@ -49,7 +49,9 @@ def build_dashboard(
     """
     plt.rcParams.update(STYLE)
     images = [image for image, _ in items]
-    fig = plt.figure(figsize=(14, 10.5), facecolor=SURFACE)
+    # dpi 72 supaya jendelanya muat di layar laptop 1080p. File PNG tetap disimpan
+    # dengan dpi yang diatur di main.py, jadi resolusinya tidak berubah.
+    fig = plt.figure(figsize=(14, 10.5), dpi=72, facecolor=SURFACE)
     left = 0.08  # ruang untuk label tanggal di kiri grafik
 
     total_mb = f"{sum(image.size for image in images) / 1024**2:.1f}".replace(".", ",")
