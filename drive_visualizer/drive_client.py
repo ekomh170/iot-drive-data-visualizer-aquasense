@@ -73,15 +73,16 @@ class DriveClient:
     def __init__(self, creds: Credentials):
         self._service = build("drive", "v3", credentials=creds, cache_discovery=False)
 
-    def find_folder(self, name: str) -> str | None:
-        """Mencari folder di halaman utama My Drive, lalu mengembalikan ID-nya."""
+    def find_folders(self, name: str) -> list[str]:
+        """Mencari semua folder dengan nama ini, lalu mengembalikan ID-nya.
+
+        Pencarian tidak dibatasi di halaman utama My Drive, jadi folder yang sudah
+        dipindahkan tetap ditemukan. Kalau program webcam membuat folder baru karena
+        folder lama dipindahkan, kedua folder ikut dibaca.
+        """
         safe_name = name.replace("\\", "\\\\").replace("'", "\\'")
-        query = (
-            f"name = '{safe_name}' and mimeType = '{FOLDER_MIME}' "
-            "and 'root' in parents and trashed = false"
-        )
-        folders = self._list(query, "id")
-        return folders[0]["id"] if folders else None
+        query = f"name = '{safe_name}' and mimeType = '{FOLDER_MIME}' and trashed = false"
+        return [folder["id"] for folder in self._list(query, "id")]
 
     def list_images(self, folder_id: str, folder_name: str = "") -> list[DriveImage]:
         """Mengambil daftar semua gambar di folder, termasuk yang ada di subfolder."""

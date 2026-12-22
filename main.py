@@ -23,14 +23,20 @@ API_ERRORS = (HttpError, GoogleAuthError, httplib2.HttpLib2Error, OSError)
 
 def fetch_images(drive: DriveClient, config, log) -> list[tuple[DriveImage, Path]]:
     """Membaca daftar gambar di Drive, lalu mengunduh yang belum ada di laptop."""
-    folder_id = drive.find_folder(config.drive_folder_name)
-    if folder_id is None:
+    folder_ids = drive.find_folders(config.drive_folder_name)
+    if not folder_ids:
         raise SystemExit(
             f"Folder '{config.drive_folder_name}' tidak ditemukan di Google Drive.\n"
             "Pastikan program webcam Tugas 14 sudah pernah mengunggah gambar."
         )
-    images = sorted(drive.list_images(folder_id), key=lambda image: image.taken)
-    log.info("Ditemukan %d gambar di folder %s", len(images), config.drive_folder_name)
+    images = sorted(
+        (image for folder_id in folder_ids for image in drive.list_images(folder_id)),
+        key=lambda image: image.taken,
+    )
+    log.info(
+        "Ditemukan %d gambar di %d folder %s",
+        len(images), len(folder_ids), config.drive_folder_name,
+    )
 
     items, new = [], 0
     for image in images:
