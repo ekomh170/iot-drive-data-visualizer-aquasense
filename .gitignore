@@ -1,0 +1,17 @@
+# Konfigurasi lokal
+.env
+
+# Data login Google, jangan diunggah ke GitHub
+credentials/*
+!credentials/.gitkeep
+
+# Hasil program
+downloads/
+output/
+logs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
